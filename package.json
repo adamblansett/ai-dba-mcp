@@ -1,0 +1,66 @@
+{
+  "name": "@adamblansett/ai-dba-mcp",
+  "version": "0.1.0",
+  "description": "Read-only PostgreSQL & MySQL incident triage, lock-tree analysis, index health auditing, and EXPLAIN JSON query plan diagnostics via CLI and stdio MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Adam Blansett",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adamblansett/ai-dba-mcp.git"
+  },
+  "homepage": "https://github.com/adamblansett/ai-dba-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/adamblansett/ai-dba-mcp/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "ai-dba": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test"
+  },
+  "keywords": [
+    "mcp",
+    "postgres",
+    "postgresql",
+    "mysql",
+    "dba",
+    "explain",
+    "locks",
+    "database",
+    "cli",
+    "observability"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "@types/node": "^22.14.0",
+    "eslint": "^9.24.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.29.0",
+    "vitest": "^3.1.1"
+  }
+}

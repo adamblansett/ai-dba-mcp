@@ -1,0 +1,74 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Sort",
+      "Startup Cost": 24810.42,
+      "Total Cost": 25120.88,
+      "Plan Rows": 120,
+      "Plan Width": 96,
+      "Actual Startup Time": 812.4,
+      "Actual Total Time": 935.2,
+      "Actual Rows": 64000,
+      "Actual Loops": 1,
+      "Sort Key": ["created_at DESC"],
+      "Sort Method": "external merge",
+      "Sort Space Type": "Disk",
+      "Sort Space Used": 18432,
+      "Shared Hit Blocks": 420,
+      "Shared Read Blocks": 9180,
+      "Temp Read Blocks": 2304,
+      "Temp Written Blocks": 2308,
+      "Plans": [
+        {
+          "Node Type": "Nested Loop",
+          "Join Type": "Inner",
+          "Startup Cost": 0.43,
+          "Total Cost": 21950.1,
+          "Plan Rows": 120,
+          "Plan Width": 96,
+          "Actual Startup Time": 1.2,
+          "Actual Total Time": 642.8,
+          "Actual Rows": 320,
+          "Actual Loops": 200,
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Relation Name": "order_events",
+              "Schema": "public",
+              "Alias": "oe",
+              "Startup Cost": 0.0,
+              "Total Cost": 14200.0,
+              "Plan Rows": 450,
+              "Plan Width": 64,
+              "Actual Startup Time": 0.8,
+              "Actual Total Time": 410.5,
+              "Actual Rows": 64000,
+              "Actual Loops": 1,
+              "Filter": "(event_type = 'payment_failed')",
+              "Rows Removed by Filter": 210000,
+              "Shared Hit Blocks": 300,
+              "Shared Read Blocks": 8400
+            },
+            {
+              "Node Type": "Index Scan",
+              "Relation Name": "customers",
+              "Index Name": "customers_pkey",
+              "Startup Cost": 0.43,
+              "Total Cost": 1.85,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Actual Startup Time": 0.02,
+              "Actual Total Time": 0.03,
+              "Actual Rows": 1,
+              "Actual Loops": 200,
+              "Shared Hit Blocks": 120,
+              "Shared Read Blocks": 780
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 1.84,
+    "Execution Time": 941.62
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "engine": "postgresql",
+  "indexes": [
+    {
+      "schema": "public",
+      "table": "orders",
+      "name": "orders_pkey",
+      "columns": ["id"],
+      "isPrimary": true,
+      "isUnique": true,
+      "method": "btree",
+      "scans": 942100,
+      "sizeBytes": 16777216
+    },
+    {
+      "schema": "public",
+      "table": "orders",
+      "name": "idx_orders_tenant_created",
+      "columns": ["tenant_id", "created_at"],
+      "isPrimary": false,
+      "isUnique": false,
+      "method": "btree",
+      "scans": 41200,
+      "sizeBytes": 33554432
+    },
+    {
+      "schema": "public",
+      "table": "orders",
+      "name": "idx_orders_tenant_only",
+      "columns": ["tenant_id"],
+      "isPrimary": false,
+      "isUnique": false,
+      "method": "btree",
+      "scans": 840,
+      "sizeBytes": 12582912
+    },
+    {
+      "schema": "public",
+      "table": "orders",
+      "name": "idx_orders_tenant_created_dup",
+      "columns": ["tenant_id", "created_at"],
+      "isPrimary": false,
+      "isUnique": false,
+      "method": "btree",
+      "scans": 0,
+      "sizeBytes": 33554432
+    },
+    {
+      "schema": "public",
+      "table": "orders",
+      "name": "idx_orders_legacy_promo",
+      "columns": ["promo_code"],
+      "isPrimary": false,
+      "isUnique": false,
+      "method": "btree",
+      "scans": 0,
+      "sizeBytes": 8388608
+    }
+  ],
+  "foreignKeys": [
+    {
+      "schema": "public",
+      "table": "orders",
+      "constraintName": "fk_orders_customer_id",
+      "columns": ["customer_id"],
+      "referencedTable": "customers",
+      "referencedColumns": ["id"],
+      "estimatedRows": 250000
+    },
+    {
+      "schema": "public",
+      "table": "orders",
+      "constraintName": "fk_orders_tenant_id",
+      "columns": ["tenant_id"],
+      "referencedTable": "tenants",
+      "referencedColumns": ["id"],
+      "estimatedRows": 250000
+    }
+  ]
+}

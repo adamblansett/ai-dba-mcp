@@ -1,0 +1,56 @@
+{
+  "engine": "postgresql",
+  "capturedAt": "2026-12-08T17:15:00Z",
+  "sessions": [
+    {
+      "pid": 4101,
+      "usename": "checkout_app",
+      "applicationName": "puma-worker-3",
+      "state": "idle in transaction",
+      "blockedByPids": [],
+      "lockMode": "RowExclusiveLock",
+      "relation": "public.orders",
+      "query": "UPDATE orders SET status = 'processing' WHERE id = 88421",
+      "durationMs": 48200
+    },
+    {
+      "pid": 4118,
+      "usename": "checkout_app",
+      "applicationName": "puma-worker-7",
+      "state": "active",
+      "waitEventType": "Lock",
+      "waitEvent": "transactionid",
+      "blockedByPids": [4101],
+      "lockMode": "ShareLock",
+      "relation": "public.orders",
+      "query": "UPDATE orders SET total_cents = 4900 WHERE id = 88421",
+      "durationMs": 31400
+    },
+    {
+      "pid": 4132,
+      "usename": "billing_worker",
+      "applicationName": "sidekiq-default",
+      "state": "active",
+      "waitEventType": "Lock",
+      "waitEvent": "relation",
+      "blockedByPids": [4118],
+      "lockMode": "AccessExclusiveLock",
+      "relation": "public.orders",
+      "query": "ALTER TABLE orders ADD COLUMN settled_at timestamptz",
+      "durationMs": 22900
+    },
+    {
+      "pid": 4155,
+      "usename": "reporting_ro",
+      "applicationName": "metabase",
+      "state": "active",
+      "waitEventType": "Lock",
+      "waitEvent": "relation",
+      "blockedByPids": [4132],
+      "lockMode": "AccessShareLock",
+      "relation": "public.orders",
+      "query": "SELECT count(*) FROM orders WHERE created_at >= now() - interval '1 day'",
+      "durationMs": 19500
+    }
+  ]
+}

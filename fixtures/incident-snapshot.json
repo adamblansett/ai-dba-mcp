@@ -1,0 +1,77 @@
+{
+  "incidentId": "INC-2026-1208-01",
+  "capturedAt": "2026-12-08T17:15:00Z",
+  "engine": "postgresql",
+  "locks": {
+    "engine": "postgresql",
+    "capturedAt": "2026-12-08T17:15:00Z",
+    "sessions": [
+      {
+        "pid": 4101,
+        "usename": "checkout_app",
+        "applicationName": "puma-worker-3",
+        "state": "idle in transaction",
+        "blockedByPids": [],
+        "lockMode": "RowExclusiveLock",
+        "relation": "public.orders",
+        "query": "UPDATE orders SET status = 'processing' WHERE id = 88421",
+        "durationMs": 48200
+      },
+      {
+        "pid": 4118,
+        "usename": "checkout_app",
+        "applicationName": "puma-worker-7",
+        "state": "active",
+        "blockedByPids": [4101],
+        "lockMode": "ShareLock",
+        "relation": "public.orders",
+        "query": "UPDATE orders SET total_cents = 4900 WHERE id = 88421",
+        "durationMs": 31400
+      }
+    ]
+  },
+  "plan": [
+    {
+      "Plan": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "order_events",
+        "Plan Rows": 200,
+        "Actual Rows": 64000,
+        "Actual Loops": 1,
+        "Filter": "(event_type = 'payment_failed')",
+        "Rows Removed by Filter": 210000,
+        "Shared Hit Blocks": 100,
+        "Shared Read Blocks": 4000
+      },
+      "Execution Time": 412.5
+    }
+  ],
+  "indexHealth": {
+    "engine": "postgresql",
+    "indexes": [
+      {
+        "table": "orders",
+        "name": "idx_orders_tenant_created",
+        "columns": ["tenant_id", "created_at"],
+        "scans": 12000,
+        "sizeBytes": 16777216
+      },
+      {
+        "table": "orders",
+        "name": "idx_orders_legacy_promo",
+        "columns": ["promo_code"],
+        "scans": 0,
+        "sizeBytes": 4194304
+      }
+    ],
+    "foreignKeys": [
+      {
+        "table": "orders",
+        "constraintName": "fk_orders_customer_id",
+        "columns": ["customer_id"],
+        "referencedTable": "customers",
+        "estimatedRows": 120000
+      }
+    ]
+  }
+}
