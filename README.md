@@ -36,10 +36,11 @@ npx @adamblansett/ai-dba-mcp mcp
   Read-Only Query Guard (`assertReadOnlyQuery`, `createReadOnlyAdapter`)
   └─ Allows SELECT / EXPLAIN / SHOW / WITH only; blocks all DDL/DML/locking/admin calls
          │
-         ├──► `analyzeLockTree`      ──► Blocking trees, cycles, idle-in-tx blockers
-         ├──► `analyzeQueryPlan`     ──► PG & MySQL EXPLAIN JSON bottleneck scoring
-         ├──► `auditIndexHealth`     ──► Duplicate/prefix, unused, missing FK indexes
-         └──► `generateIncidentReport` ► Unified JSON & Markdown report (`DBA-001`..`DBA-012`)
+         ├──► `analyzeLockTree`               ──► Blocking trees, cycles, idle-in-tx blockers
+         ├──► `analyzeQueryPlan`              ──► PG & MySQL EXPLAIN JSON bottleneck scoring
+         ├──► `auditIndexHealth`              ──► Duplicate/prefix, unused, missing FK indexes
+         ├──► `getReadOnlyCollectionQueries`  ──► Safe PG & MySQL catalog inspection SQL
+         └──► `generateIncidentReport`        ──► Unified JSON & Markdown report (`DBA-001`..`DBA-012`)
 ```
 
 ---
@@ -67,6 +68,7 @@ Add `ai-dba-mcp` to Claude Desktop, Cursor, or Antigravity:
 | `analyze_query_plan` | Parses PostgreSQL `EXPLAIN (FORMAT JSON)` and MySQL `EXPLAIN FORMAT=JSON` |
 | `inspect_lock_tree` | Builds blocking/blocked PID trees, flags cycles & idle-in-tx root blockers |
 | `audit_index_health` | Flags redundant/duplicate, unused (`idx_scan = 0`), and missing FK indexes |
+| `get_readonly_collection_queries` | Returns strictly read-only SQL collection templates for PostgreSQL & MySQL |
 
 ---
 
@@ -84,8 +86,39 @@ ai-dba triage --snapshot ./fixtures/incident-snapshot.json --format json
 # Index health audit
 ai-dba audit-indexes ./fixtures/index-bloat.json
 
+# Print strictly read-only live collection SQL queries (PostgreSQL or MySQL)
+ai-dba queries --engine postgresql
+ai-dba queries --engine mysql --format json
+
 # Start MCP stdio server
 ai-dba mcp
+```
+
+---
+
+## Live Read-Only Adapter Usage
+
+See [`examples/live-adapter-usage.ts`](./examples/live-adapter-usage.ts) for a complete runnable example combining `createReadOnlyAdapter`, `getReadOnlyCollectionQueries`, and `generateIncidentReport`:
+
+```ts
+import {
+  createReadOnlyAdapter,
+  generateIncidentReport,
+  getReadOnlyCollectionQueries,
+} from '@adamblansett/ai-dba-mcp';
+
+const adapter = createReadOnlyAdapter({
+  query: async (sql, params) => (await pool.query(sql, params as unknown[])).rows,
+});
+
+const queries = getReadOnlyCollectionQueries('postgresql');
+const lockSql = queries.find((q) => q.id === 'lock_blocking_tree')!.sql;
+const sessions = await adapter.query(lockSql);
+
+const report = generateIncidentReport({
+  engine: 'postgresql',
+  locks: { engine: 'postgresql', sessions },
+});
 ```
 
 ---

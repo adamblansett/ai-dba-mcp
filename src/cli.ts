@@ -9,7 +9,15 @@ import {
 } from './analyzers/incident-report.js';
 import { analyzeQueryPlan } from './analyzers/plan-analyzer.js';
 import { startStdioMcpServer } from './mcp/server.js';
-import type { IncidentSnapshot, IndexHealthInput } from './types.js';
+import {
+  formatCollectionQueriesMarkdown,
+  getReadOnlyCollectionQueries,
+} from './queries/collection-queries.js';
+import type {
+  DatabaseEngine,
+  IncidentSnapshot,
+  IndexHealthInput,
+} from './types.js';
 
 export interface CliIo {
   stdout: (text: string) => void;
@@ -24,6 +32,7 @@ Usage:
   ai-dba analyze-plan <plan.json> [--format json|markdown]
   ai-dba triage --snapshot <snapshot.json> [--format json|markdown]
   ai-dba audit-indexes <catalog.json> [--format json|markdown]
+  ai-dba queries [--engine postgresql|mysql] [--format json|markdown]
   ai-dba mcp
   ai-dba --help | --version
 `;
@@ -31,12 +40,14 @@ Usage:
 function parseOptions(args: string[]): {
   positionals: string[];
   format: 'json' | 'markdown';
+  engine: DatabaseEngine;
   snapshotPath?: string;
   help: boolean;
   version: boolean;
 } {
   const positionals: string[] = [];
   let format: 'json' | 'markdown' = 'markdown';
+  let engine: DatabaseEngine = 'postgresql';
   let snapshotPath: string | undefined;
   let help = false;
   let version = false;
@@ -62,6 +73,21 @@ function parseOptions(args: string[]): {
       } else {
         throw new Error(`Invalid --format value "${value}". Expected json or markdown.`);
       }
+    } else if (arg === '--engine' || arg === '-e') {
+      const next = args[i + 1];
+      if (next === 'postgresql' || next === 'mysql') {
+        engine = next;
+        i += 1;
+      } else {
+        throw new Error(`Invalid --engine value "${next ?? ''}". Expected postgresql or mysql.`);
+      }
+    } else if (arg.startsWith('--engine=')) {
+      const value = arg.slice('--engine='.length);
+      if (value === 'postgresql' || value === 'mysql') {
+        engine = value;
+      } else {
+        throw new Error(`Invalid --engine value "${value}". Expected postgresql or mysql.`);
+      }
     } else if (arg === '--snapshot' || arg === '-s') {
       const next = args[i + 1];
       if (!next) {
@@ -76,7 +102,7 @@ function parseOptions(args: string[]): {
     }
   }
 
-  return { positionals, format, snapshotPath, help, version };
+  return { positionals, format, engine, snapshotPath, help, version };
 }
 
 export async function runCli(
@@ -158,6 +184,26 @@ export async function runCli(
             indexHealth: catalog,
           });
           io.stdout(formatIncidentReportMarkdown(report));
+        }
+        return 0;
+      }
+
+      case 'queries': {
+        const queries = getReadOnlyCollectionQueries(parsed.engine);
+        if (parsed.format === 'json') {
+          io.stdout(
+            JSON.stringify(
+              {
+                engine: parsed.engine,
+                count: queries.length,
+                queries,
+              },
+              null,
+              2,
+            ),
+          );
+        } else {
+          io.stdout(formatCollectionQueriesMarkdown(queries, parsed.engine));
         }
         return 0;
       }

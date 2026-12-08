@@ -9,12 +9,13 @@ import {
 } from '../src/mcp/server.js';
 
 describe('MCP tools and CLI commands', () => {
-  it('registers all four required MCP tools', () => {
+  it('registers all five required MCP tools', () => {
     expect(MCP_TOOL_NAMES).toEqual([
       'triage_incident_snapshot',
       'analyze_query_plan',
       'inspect_lock_tree',
       'audit_index_health',
+      'get_readonly_collection_queries',
     ]);
     const server = createAiDbaMcpServer();
     expect(server).toBeDefined();
@@ -73,6 +74,32 @@ describe('MCP tools and CLI commands', () => {
     expect(JSON.parse(idxRes.content[0]!.text).duplicatePairs).toHaveLength(2);
   });
 
+  it('executes get_readonly_collection_queries in json and markdown formats', async () => {
+    const pgJson = await runMcpTool('get_readonly_collection_queries', {
+      engine: 'postgresql',
+      format: 'json',
+    });
+    expect(pgJson.isError).toBeUndefined();
+    const pgPayload = JSON.parse(pgJson.content[0]!.text) as {
+      engine: string;
+      count: number;
+      queries: Array<{ id: string; sql: string }>;
+    };
+    expect(pgPayload.engine).toBe('postgresql');
+    expect(pgPayload.count).toBe(4);
+    expect(pgPayload.queries.map((q) => q.id)).toContain('missing_fk_indexes');
+
+    const mysqlMd = await runMcpTool('get_readonly_collection_queries', {
+      engine: 'mysql',
+      format: 'markdown',
+    });
+    expect(mysqlMd.isError).toBeUndefined();
+    expect(mysqlMd.content[0]!.text).toContain(
+      '# AI DBA Read-Only Collection Queries (mysql)',
+    );
+    expect(mysqlMd.content[0]!.text).toContain('performance_schema.data_lock_waits');
+  });
+
   it('returns structured MCP error response on invalid tool input', async () => {
     const res = await runMcpTool('analyze_query_plan', { plan: { bad: true } });
     expect(res.isError).toBe(true);
@@ -110,7 +137,27 @@ describe('MCP tools and CLI commands', () => {
     expect(err).toHaveLength(0);
   });
 
-  it('returns exit code 1 on missing args or unknown CLI command', async () => {
+  it('runs CLI queries subcommand for postgresql and mysql in json and markdown', async () => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const io = {
+      stdout: (text: string) => out.push(text),
+      stderr: (text: string) => err.push(text),
+    };
+
+    expect(
+      await runCli(['queries', '--engine', 'postgresql', '--format', 'json'], io),
+    ).toBe(0);
+    const pgJson = JSON.parse(out.pop()!) as { engine: string; count: number };
+    expect(pgJson.engine).toBe('postgresql');
+    expect(pgJson.count).toBe(4);
+
+    expect(await runCli(['queries', '--engine=mysql'], io)).toBe(0);
+    expect(out.pop()!).toContain('# AI DBA Read-Only Collection Queries (mysql)');
+    expect(err).toHaveLength(0);
+  });
+
+  it('returns exit code 1 on missing args, invalid flags, or unknown CLI command', async () => {
     const err: string[] = [];
     const io = {
       stdout: () => {},
@@ -119,7 +166,8 @@ describe('MCP tools and CLI commands', () => {
 
     expect(await runCli(['analyze-plan'], io)).toBe(1);
     expect(await runCli(['triage'], io)).toBe(1);
+    expect(await runCli(['queries', '--engine', 'oracle'], io)).toBe(1);
     expect(await runCli(['unknown-cmd'], io)).toBe(1);
-    expect(err).toHaveLength(3);
+    expect(err).toHaveLength(4);
   });
 });

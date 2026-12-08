@@ -8,6 +8,10 @@ import {
 } from '../analyzers/incident-report.js';
 import { analyzeLockTree } from '../analyzers/lock-tree.js';
 import { analyzeQueryPlan } from '../analyzers/plan-analyzer.js';
+import {
+  formatCollectionQueriesMarkdown,
+  getReadOnlyCollectionQueries,
+} from '../queries/collection-queries.js';
 import type {
   IncidentSnapshot,
   IndexHealthInput,
@@ -19,6 +23,7 @@ export const MCP_TOOL_NAMES = [
   'analyze_query_plan',
   'inspect_lock_tree',
   'audit_index_health',
+  'get_readonly_collection_queries',
 ] as const;
 
 export type McpToolName = (typeof MCP_TOOL_NAMES)[number];
@@ -65,6 +70,14 @@ const auditIndexHealthSchema = z.object({
     .describe(
       'Index metadata snapshot containing indexes and optional foreignKeys arrays.',
     ),
+});
+
+const getReadOnlyCollectionQueriesSchema = z.object({
+  engine: z
+    .enum(['postgresql', 'mysql'])
+    .default('postgresql')
+    .describe('Target database engine: postgresql or mysql.'),
+  format: formatSchema.optional(),
 });
 
 function okJson(payload: unknown): McpToolTextResponse {
@@ -128,6 +141,19 @@ export async function runMcpTool(
         );
         return okJson(analysis);
       }
+
+      case 'get_readonly_collection_queries': {
+        const parsed = getReadOnlyCollectionQueriesSchema.parse(args);
+        const queries = getReadOnlyCollectionQueries(parsed.engine);
+        if (parsed.format === 'markdown') {
+          return okText(formatCollectionQueriesMarkdown(queries, parsed.engine));
+        }
+        return okJson({
+          engine: parsed.engine,
+          count: queries.length,
+          queries,
+        });
+      }
     }
   } catch (err) {
     return errorText(err instanceof Error ? err.message : String(err));
@@ -166,6 +192,13 @@ export function createAiDbaMcpServer(): McpServer {
     'Detect duplicate/redundant indexes, unused indexes (idx_scan = 0), and missing foreign-key indexes.',
     auditIndexHealthSchema.shape,
     async (args) => runMcpTool('audit_index_health', args),
+  );
+
+  server.tool(
+    'get_readonly_collection_queries',
+    'Return strictly read-only SQL collection templates for lock trees, index health, missing FK indexes, and bloat/autovacuum.',
+    getReadOnlyCollectionQueriesSchema.shape,
+    async (args) => runMcpTool('get_readonly_collection_queries', args),
   );
 
   return server;

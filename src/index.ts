@@ -16,6 +16,14 @@ export {
   generateIncidentReport,
 } from './analyzers/incident-report.js';
 export {
+  formatCollectionQueriesMarkdown,
+  getReadOnlyCollectionQueries,
+} from './queries/collection-queries.js';
+export type {
+  CollectionQueryId,
+  CollectionQueryTemplate,
+} from './queries/collection-queries.js';
+export {
   MCP_TOOL_NAMES,
   createAiDbaMcpServer,
   runMcpTool,
