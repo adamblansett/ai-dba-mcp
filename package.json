@@ -7,7 +7,7 @@
   "author": "Adam Blansett",
   "repository": {
     "type": "git",
-    "url": "https://github.com/adamblansett/ai-dba-mcp.git"
+    "url": "git+https://github.com/adamblansett/ai-dba-mcp.git"
   },
   "homepage": "https://github.com/adamblansett/ai-dba-mcp#readme",
   "bugs": {
@@ -17,7 +17,7 @@
     "node": ">=20.0.0"
   },
   "bin": {
-    "ai-dba": "./dist/cli.js"
+    "ai-dba": "dist/cli.js"
   },
   "exports": {
     ".": {
