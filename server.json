@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.adamblansett/ai-dba-mcp",
+  "description": "Read-only PostgreSQL & MySQL incident triage, lock trees, EXPLAIN plans, and index health MCP.",
+  "repository": {
+    "url": "https://github.com/adamblansett/ai-dba-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@adamblansett/ai-dba-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

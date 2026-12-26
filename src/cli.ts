@@ -26,7 +26,7 @@ export interface CliIo {
   startMcp?: () => Promise<void>;
 }
 
-const HELP_TEXT = `ai-dba (v0.1.0) — Read-only PostgreSQL & MySQL incident triage CLI & MCP server
+const HELP_TEXT = `ai-dba (v0.1.1) — Read-only PostgreSQL & MySQL incident triage CLI & MCP server
 
 Usage:
   ai-dba analyze-plan <plan.json> [--format json|markdown]
@@ -121,7 +121,7 @@ export async function runCli(
   try {
     const parsed = parseOptions(argv);
     if (parsed.version) {
-      io.stdout('0.1.0');
+      io.stdout('0.1.1');
       return 0;
     }
     if (parsed.help || parsed.positionals.length === 0) {
