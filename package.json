@@ -1,6 +1,7 @@
 {
   "name": "@adamblansett/ai-dba-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.adamblansett/ai-dba-mcp",
   "description": "Read-only PostgreSQL & MySQL incident triage, lock-tree analysis, index health auditing, and EXPLAIN JSON query plan diagnostics via CLI and stdio MCP server.",
   "type": "module",
   "license": "MIT",
@@ -28,6 +29,7 @@
   "files": [
     "dist",
     "fixtures",
+    "server.json",
     "README.md",
     "LICENSE"
   ],

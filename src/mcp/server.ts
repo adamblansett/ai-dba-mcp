@@ -163,7 +163,7 @@ export async function runMcpTool(
 export function createAiDbaMcpServer(): McpServer {
   const server = new McpServer({
     name: 'ai-dba-mcp',
-    version: '0.1.0',
+    version: '0.1.1',
   });
 
   server.tool(
