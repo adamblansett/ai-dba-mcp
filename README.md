@@ -4,6 +4,9 @@ Read-only PostgreSQL & MySQL live incident triage, lock/blocking-tree analysis, 
 
 Designed to complement static migration linters (such as `pg-migration-guard-mcp`) with safe, non-destructive runtime observability.
 
+> **Important Database Diagnostics Disclaimer (Validate Recommendations First):**
+> `ai-dba-mcp` is a read-only database triage and diagnostics aid provided **"as is"**, without warranty of any kind, under the MIT License. Index audits, lock-tree diagnostics, and `EXPLAIN` recommendations **do not guarantee database availability, performance, or zero-downtime safety**; test changes in staging and maintain verified backups before altering production databases.
+
 ---
 
 ## 60-Second Quickstart
